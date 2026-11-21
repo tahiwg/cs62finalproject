@@ -5,6 +5,12 @@
  * Learn more about Gradle by exploring our Samples at https://docs.gradle.org/8.14.4/samples
  */
 
+import org.gradle.internal.os.OperatingSystem
+
+val lwjglVersion = "3.4.3"
+val jomlVersion = "1.10.9"
+val lwjglNatives = "natives-macos-arm64"
+
 plugins {
     // Apply the application plugin to add support for building a CLI application in Java.
     application
@@ -16,6 +22,15 @@ repositories {
 }
 
 dependencies {
+    implementation(platform("org.lwjgl:lwjgl-bom:$lwjglVersion"))
+
+    implementation("org.lwjgl:lwjgl")
+    implementation("org.lwjgl:lwjgl-bgfx")
+    implementation("org.lwjgl:lwjgl-sdl")
+    implementation("org.lwjgl:lwjgl::$lwjglNatives")
+    implementation("org.lwjgl:lwjgl-bgfx::$lwjglNatives")
+    implementation("org.lwjgl:lwjgl-sdl::$lwjglNatives")
+
     // Use JUnit test framework.
     testImplementation(libs.junit)
 }
@@ -23,4 +38,18 @@ dependencies {
 application {
     // Define the main class for the application.
     mainClass = "com.tahiwg.cs62finalproject.Main"
+
+    /*
+     * macOS only allows the main (first) thread to perform many UI actions,
+     * but Java may choose to run the main() method on a different thread
+     *
+     * Here we force it to use the first thread instead
+     *
+     * See https://developer.apple.com/library/archive/documentation
+     * /Cocoa/Conceptual/Multithreading/ThreadSafetySummary
+     * /ThreadSafetySummary.html
+     */
+    if (OperatingSystem.current().isMacOsX) {
+        applicationDefaultJvmArgs = listOf("-XstartOnFirstThread")
+    }
 }
