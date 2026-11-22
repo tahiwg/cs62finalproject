@@ -1,6 +1,9 @@
 package com.tahiwg.cs62finalproject;
 
+import java.nio.ByteBuffer;
+
 import org.lwjgl.sdl.SDL_Event;
+import org.lwjgl.system.MemoryUtil;
 
 import static org.lwjgl.bgfx.BGFX.*;
 import static org.lwjgl.sdl.SDLInit.*;
@@ -12,7 +15,7 @@ import static org.lwjgl.sdl.SDLVideo.*;
  * Entry point with draw loop and input event handling
  *
  * @author Tahi Wilton Geary
- * @version 1.1
+ * @version 1.2
  */
 public class Main {
     /**
@@ -38,13 +41,39 @@ public class Main {
             return;
         }
 
+        // Initialize vertices
+
+        ByteBuffer verticesBuf = MemoryUtil.memAlloc(
+            Float.BYTES * Cube.VERTICES[0].length * Cube.VERTICES.length
+        );
+
+        for (float vertex[] : Cube.VERTICES) {
+            for (float coord : vertex) {
+                verticesBuf.putFloat(coord);
+            }
+        }
+
+        short vbh = bgfx_create_vertex_buffer(bgfx_make_ref(verticesBuf), Cube.initLayout(), BGFX_BUFFER_NONE);
+
+        // Initialize indices
+
+        ByteBuffer indicesBuf = MemoryUtil.memAlloc(
+            Short.BYTES * Cube.INDICES.length
+        );
+
+        for (short index : Cube.INDICES) {
+            indicesBuf.putShort(index);
+        }
+
+        short ibh = bgfx_create_index_buffer(bgfx_make_ref(indicesBuf), BGFX_BUFFER_NONE);
+
         // Initialize main loop variables
+        SDL_Event event = SDL_Event.calloc(Init.stack);
         boolean quit = false;
 
         // Main loop
         while (!quit) {
             // Handle input events
-            SDL_Event event = SDL_Event.calloc(Init.stack);
             while (SDL_PollEvent(event)) {
                 switch (event.type()) {
                     case SDL_EVENT_QUIT:
@@ -60,6 +89,11 @@ public class Main {
         StatusLog.printSuccess("Exited main loop");
 
         // Free memory
+        bgfx_destroy_vertex_buffer(vbh);
+        bgfx_destroy_index_buffer(ibh);
+        MemoryUtil.memFree(verticesBuf);
+        MemoryUtil.memFree(indicesBuf);
+        Cube.destroyLayout();
         bgfx_shutdown();
         SDL_DestroyWindow(window);
         SDL_Quit();
