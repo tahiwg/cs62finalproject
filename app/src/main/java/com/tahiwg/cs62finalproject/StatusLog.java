@@ -4,7 +4,7 @@ package com.tahiwg.cs62finalproject;
  * A completely static class for formatted logging to the terminal
  *
  * @author Tahi Wilton Geary
- * @version 1.0
+ * @version 1.1
  */
 public class StatusLog {
     /*
@@ -19,21 +19,21 @@ public class StatusLog {
     /**
      * Print debug information for an error
      *
-     * @param error_message Message describing what broke
+     * @param errorMessage Message describing what broke
      */
-    public static void printError(String error_message) {
-        System.err.println(BOLD_RED + "Error! " + error_message + RESET);
+    public static void printError(String errorMessage) {
+        System.err.println(BOLD_RED + "Error! " + errorMessage + RESET);
     }
 
     /**
      * Print debug information for an error
      *
-     * @param error_message Message describing what broke
-     * @param error_location Message describing where it broke
+     * @param errorMessage Message describing what broke
+     * @param errorLocation Message describing where it broke
      */
-    public static void printError(String error_message, String error_location) {
-        System.err.println(BOLD_RED + "Error! " + error_message + "\n" +
-                           error_location + RESET);
+    public static void printError(String errorMessage, String errorLocation) {
+        System.err.println(BOLD_RED + "Error! " + errorMessage + "\n" +
+                           errorLocation + RESET);
     }
 
     /**

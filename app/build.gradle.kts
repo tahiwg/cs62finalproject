@@ -30,6 +30,7 @@ dependencies {
     implementation("org.lwjgl:lwjgl::$lwjglNatives")
     implementation("org.lwjgl:lwjgl-bgfx::$lwjglNatives")
     implementation("org.lwjgl:lwjgl-sdl::$lwjglNatives")
+    implementation("org.joml:joml:$jomlVersion")
 
     // Use JUnit test framework.
     testImplementation(libs.junit)
