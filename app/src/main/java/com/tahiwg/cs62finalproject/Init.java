@@ -16,7 +16,7 @@ import static org.lwjgl.sdl.SDLVideo.*;
  * Static initialization code to set up SDL and bgfx
  *
  * @author Tahi Wilton Geary
- * @version 1.1
+ * @version 1.2
  */
 public class Init {
     // Define constants
@@ -120,12 +120,8 @@ public class Init {
         bgfx_set_view_rect(VIEW_ID, 0, 0,
                            windowWidth.get(0), windowHeight.get(0));
         bgfx_set_view_clear(VIEW_ID, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH,
-                            0x6495edff, 1.0f, 0);
-
-        // Enable stats
-        bgfx_set_debug(BGFX_DEBUG_STATS);
+                            0x000000ff, 1.0f, 0);
 
         return window;
     }
 }
-
