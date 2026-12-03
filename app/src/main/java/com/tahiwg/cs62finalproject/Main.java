@@ -76,7 +76,7 @@ public class Main {
 
         // Load textures from files
 
-        Texture textureFile = new Texture("textures/alphabet.png");
+        Texture textureFile = new Texture("textures/atlas.png");
 
         if (textureFile.getBuf() == null) {
             bgfx_destroy_program(program);
@@ -154,7 +154,13 @@ public class Main {
         FloatBuffer projBuf = MemoryUtil.memAllocFloat(16);
         Vector3f translateVec = new Vector3f();
 
-        ArrayList<float[]> stops = Stops.getStops();
+        // Retrieve station coordinates for drawing map
+        StationGraph graph = new StationGraph();
+        ArrayList<float[]> stationCoords = graph.getCoords();
+
+        // Add cube for background
+        float[] backgroundCoords = { 0.0f, 0.0f };
+        stationCoords.add(backgroundCoords);
 
         // Main loop
         while (!quit) {
@@ -168,29 +174,53 @@ public class Main {
 
             // Get instance buffer
             BGFXInstanceDataBuffer idb = BGFXInstanceDataBuffer.calloc();
-            bgfx_alloc_instance_data_buffer(idb, stops.size(), INST_STRIDE);
+            bgfx_alloc_instance_data_buffer(idb, stationCoords.size(), INST_STRIDE);
             ByteBuffer data = idb.data();
 
             // Draw each cube
-            for (int i = 0; i < stops.size(); i++) {
-                // Apply a 2D positional offset (x,y) to each cube
-                translateVec.x = stops.get(i)[1];
-                translateVec.y = stops.get(i)[0];
-                translateVec.z =  0.0f;
+            for (int i = 0; i < stationCoords.size() - 1; i++) {
+                // Create a 2D positional offset (x, y) for each cube
+                translateVec.x = stationCoords.get(i)[1];
+                translateVec.y = stationCoords.get(i)[0];
+                translateVec.z = 0.0f;
 
+                // Scale the cube and apply the offset
                 Matrix4x3f mtx = new Matrix4x3f();
                 mtx.scale(0.01f).setTranslation(translateVec).get4x4(data);
 
                 // Apply a 2D offset (u,v) to address a texture in the atlas
                 data.position(data.position() + Float.BYTES * 16);
                 data.putFloat(1.0f);
-                data.putFloat(2.0f);
+                data.putFloat(0.0f);
 
                 // Skip unused padding bytes
                 data.position(data.position() + Float.BYTES * 2);
             }
 
-            // Set view
+            /*
+             * Draw background
+             */
+
+            // Create a 3D positional offset (x, y, z) for the cube
+            translateVec.x = -118.0f;
+            translateVec.y = 33.6f;
+            translateVec.z = 10.0f;
+
+            // Scale the cube and apply the offset
+            Matrix4x3f mtx = new Matrix4x3f();
+            mtx.scale(5.0f).setTranslation(translateVec).get4x4(data);
+
+            // Apply a 2D offset (u,v) to address a texture in the atlas
+            data.position(data.position() + Float.BYTES * 16);
+            data.putFloat(0.0f);
+            data.putFloat(0.0f);
+
+            // Skip unused padding bytes
+            data.position(data.position() + Float.BYTES * 2);
+
+            /*
+             * Set view
+             */
 
             view.setLookAtLH(eye.x, eye.y, eye.z,
                               at.x,  at.y,  at.z,
@@ -207,7 +237,7 @@ public class Main {
             long encoder = bgfx_encoder_begin(false);
             bgfx_encoder_set_vertex_buffer(encoder, 0, vbh, 0, Cube.VERTICES.length);
             bgfx_encoder_set_index_buffer(encoder, ibh, 0, Cube.INDICES.length);
-            bgfx_encoder_set_instance_data_buffer(encoder, idb, 0, stops.size());
+            bgfx_encoder_set_instance_data_buffer(encoder, idb, 0, stationCoords.size());
             bgfx_encoder_set_texture(encoder, 0, texColorSampler, textureFile.getTexture(), BGFX_SAMPLER_NONE);
 
             // Draw frame
