@@ -13,10 +13,20 @@ public class Station {
     private HashMap<Integer, Integer> adjList;
     private double distance;
     private int edgeTo;
+    private String name;
+    private double latitude;
+    private double longitude;
 
     public Station() {
         adjList = new HashMap<Integer, Integer>();
         isVisited = false;
+    }
+
+    public Station(String name, double latitude, double longitude) {
+        this();
+        this.name = name;
+        this.latitude = latitude;
+        this.longitude = longitude;
     }
 
     public Station(int id, int distance) {
@@ -50,5 +60,17 @@ public class Station {
 
     public void setEdgeTo(int edgeTo) {
         this.edgeTo = edgeTo;
+    }
+
+    public double getLatitude() {
+        return latitude;
+    }
+
+    public double getLongitude() {
+        return longitude;
+    }
+
+    public String getName() {
+        return name;
     }
 }
