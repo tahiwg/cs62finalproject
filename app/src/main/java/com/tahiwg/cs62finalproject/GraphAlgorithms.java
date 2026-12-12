@@ -9,7 +9,7 @@ import java.util.HashMap;
  * Adapted from Assignment 10
  *
  * @author Tahi Wilton Geary
- * @version 1.0
+ * @version 1.1
  */
 public class GraphAlgorithms {
     // Define static variables
@@ -125,7 +125,7 @@ public class GraphAlgorithms {
 	 *            starting vertex
 	 * @param e
 	 *            terminal vertex (end)
-	 * @return an arraylist that contains the edges along the
+	 * @return an arraylist that contains the vertices along the
 	 *         shortest path from s to e.
 	 */
 	public static ArrayList<String> dijkstra(HashMap<Integer, Station> g, int s, int e) {

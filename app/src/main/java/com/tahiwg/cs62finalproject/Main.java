@@ -24,7 +24,7 @@ import static org.lwjgl.sdl.SDLVideo.*;
  * Contains setup calls and a draw loop with input event handling
  *
  * @author Tahi Wilton Geary
- * @version 1.4
+ * @version 1.5
  */
 public class Main {
     private static final int INST_STRIDE = 5 * 16; // Must be a multiple of 16
@@ -33,7 +33,7 @@ public class Main {
      * Get an SDL window with bgfx attached, and start a loop for rendering
      * and handling input events
      *
-	 * @param args Command-line arguments passed to program (unused)
+	 * @param args Command-line arguments passed to program
      */
     public static void main(String[] args) {
         // Get a new SDL window with an attached bgfx context
@@ -155,7 +155,7 @@ public class Main {
         Vector3f translateVec = new Vector3f();
 
         // Retrieve station coordinates for drawing map
-        StationGraph graph = new StationGraph();
+        StationGraph graph = new StationGraph(args);
         ArrayList<float[]> stationCoords = graph.getCoords();
 
         // Add cube for background

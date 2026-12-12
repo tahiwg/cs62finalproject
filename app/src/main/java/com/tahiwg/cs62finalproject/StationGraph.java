@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
+import java.net.URL;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -14,7 +15,7 @@ import java.util.HashSet;
  * Class to represent graph of all stations
  *
  * @author Tahi Wilton Geary
- * @version 1.0
+ * @version 1.1
  */
 public class StationGraph {
     // Declare instance variables
@@ -24,12 +25,13 @@ public class StationGraph {
     /**
      * Read and parse station data from GTFS Static file
      */
-    public StationGraph() {
+    public StationGraph(String[] args) {
         try {
             /**
              * Read station locations
              */
-            BufferedReader in = new BufferedReader(new FileReader("/Users/tahi/Downloads/gtfs/stops.txt"));
+            URL stopsUrl = this.getClass().getClassLoader().getResource("gtfs/stops.txt");
+            BufferedReader in = new BufferedReader(new FileReader(stopsUrl.getPath()));
             String line = in.readLine(); // Skip CSV header
             adjLists = new HashMap<Integer, Station>();
             stationCoords = new ArrayList<float[]>();
@@ -54,7 +56,8 @@ public class StationGraph {
             /**
              * Read travel times between stations
              */
-            in = new BufferedReader(new FileReader("/Users/tahi/Downloads/gtfs/stop_times.txt"));
+            URL stopTimesUrl = this.getClass().getClassLoader().getResource("gtfs/stop_times.txt");
+            in = new BufferedReader(new FileReader(stopTimesUrl.getPath()));
             line = in.readLine(); // Skip CSV header
             String prevTripID = "";
             int prevStopID = -1;
@@ -103,32 +106,50 @@ public class StationGraph {
             throw new RuntimeException(e);
         }
 
-        System.out.println("Strongly connected: " + GraphAlgorithms.isStronglyConnected(adjLists));
-        System.out.println("Shortest path: " + GraphAlgorithms.dijkstra(adjLists, 107, 127));
+        if (args.length >= 3 && args[0].equalsIgnoreCase("navigate")) {
+            int fromID = -1;
+            int toID = -1;
 
-        HashSet<Double> knownLinks = new HashSet<Double>();
-
-        for (Station station : adjLists.values()) {
-            for (HashMap.Entry<Integer, Integer> neighbor : station.getAdjList().entrySet()) {
-                double sphericalDistance = Haversine.sphericalDistance(
-                    station.getLatitude(),
-                    station.getLongitude(),
-                    adjLists.get(neighbor.getKey()).getLatitude(),
-                    adjLists.get(neighbor.getKey()).getLongitude()
-                );
-
-                if (neighbor.getValue() / sphericalDistance > 150 && !knownLinks.contains(sphericalDistance)) {
-                    System.out.println("INEFFICIENT LINK DETECTED");
-                    System.out.println("Start:    " + station.getName());
-                    System.out.println("End:      " + adjLists.get(neighbor.getKey()).getName());
-                    System.out.print("Distance: ");
-                    System.out.format("%.2f", sphericalDistance);
-                    System.out.println(" km");
-                    System.out.println("Time:     " + neighbor.getValue() / 60.0f + " minutes\n");
-
-                    knownLinks.add(sphericalDistance);
+            for (HashMap.Entry<Integer, Station> entry : adjLists.entrySet()) {
+                if (entry.getValue().getName().equalsIgnoreCase(args[1])) {
+                    fromID = entry.getKey();
+                } else if (entry.getValue().getName().equalsIgnoreCase(args[2])) {
+                    toID = entry.getKey();
                 }
             }
+
+            if (fromID == -1 || toID == -1) {
+                throw new RuntimeException("Invalid station names!");
+            }
+
+            System.out.println("Shortest path: " + GraphAlgorithms.dijkstra(adjLists, fromID, toID));
+        } else if (args.length > 0 && args[0].equalsIgnoreCase("optimize")) {
+            HashSet<Double> knownLinks = new HashSet<Double>();
+
+            for (Station station : adjLists.values()) {
+                for (HashMap.Entry<Integer, Integer> neighbor : station.getAdjList().entrySet()) {
+                    double sphericalDistance = Haversine.sphericalDistance(
+                        station.getLatitude(),
+                        station.getLongitude(),
+                        adjLists.get(neighbor.getKey()).getLatitude(),
+                        adjLists.get(neighbor.getKey()).getLongitude()
+                    );
+
+                    if (neighbor.getValue() / sphericalDistance > 150 && !knownLinks.contains(sphericalDistance)) {
+                        System.out.println("INEFFICIENT LINK DETECTED");
+                        System.out.println("Start:    " + station.getName());
+                        System.out.println("End:      " + adjLists.get(neighbor.getKey()).getName());
+                        System.out.print("Distance: ");
+                        System.out.format("%.2f", sphericalDistance);
+                        System.out.println(" km");
+                        System.out.println("Time:     " + neighbor.getValue() / 60.0f + " minutes\n");
+
+                        knownLinks.add(sphericalDistance);
+                    }
+                }
+            }
+        } else {
+            System.out.println("Strongly connected: " + GraphAlgorithms.isStronglyConnected(adjLists));
         }
     }
 
