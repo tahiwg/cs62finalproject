@@ -9,7 +9,7 @@ import java.util.HashMap;
  * Adapted from Assignment 10
  *
  * @author Tahi Wilton Geary
- * @version 1.1
+ * @version 1.2
  */
 public class GraphAlgorithms {
     // Define static variables
@@ -128,11 +128,12 @@ public class GraphAlgorithms {
 	 * @return an arraylist that contains the vertices along the
 	 *         shortest path from s to e.
 	 */
-	public static ArrayList<String> dijkstra(HashMap<Integer, Station> g, int s, int e) {
+	public static ArrayList<Integer> dijkstra(HashMap<Integer, Station> g, int s, int e) {
 		// Reset graph state (visited vertices, distances, and shortest edges)
         for (Station station : g.values()) {
             station.setIsVisited(false);
             station.setDist(0.0);
+            station.setEdgeTo(-1);
         }
 		
 		// Create priority queue for vertices and insert starting vertex
@@ -185,9 +186,9 @@ public class GraphAlgorithms {
          * Create ArrayList to store edges on shortest path
          * Start at `s` and go to `e`
          */
-        ArrayList<String> shortestPath = new ArrayList<String>();
+        ArrayList<Integer> shortestPath = new ArrayList<Integer>();
         int shortestVertex = e;
-        shortestPath.add(g.get(shortestVertex).getName());
+        shortestPath.add(shortestVertex);
 
         /*
          * Iterate backwards through shortest path
@@ -199,7 +200,7 @@ public class GraphAlgorithms {
              * then insert at start of ArrayList
              */
             shortestVertex = g.get(shortestVertex).getEdgeTo();
-            shortestPath.add(0, g.get(shortestVertex).getName());
+            shortestPath.add(0, shortestVertex);
         }
 		
 		return shortestPath;

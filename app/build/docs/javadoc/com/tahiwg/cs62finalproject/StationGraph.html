@@ -121,11 +121,10 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html" title="class or interface in java.util" class="external-link">ArrayList</a><wbr>&lt;float[]&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getCoords()" class="member-name-link">getCoords</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html" title="class or interface in java.util" class="external-link">HashMap</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a>,<wbr><a href="Station.html" title="class in com.tahiwg.cs62finalproject">Station</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getAdjLists()" class="member-name-link">getAdjLists</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Retrieve list of coordinates for all stations
- Used for drawing stations on map</div>
+<div class="block">Retrieve adjacency list</div>
 </div>
 </div>
 </div>
@@ -160,15 +159,13 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="getCoords()">
-<h3>getCoords</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html" title="class or interface in java.util" class="external-link">ArrayList</a>&lt;float[]&gt;</span>&nbsp;<span class="element-name">getCoords</span>()</div>
-<div class="block">Retrieve list of coordinates for all stations
- Used for drawing stations on map</div>
+<section class="detail" id="getAdjLists()">
+<h3>getAdjLists</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html" title="class or interface in java.util" class="external-link">HashMap</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a>,<wbr><a href="Station.html" title="class in com.tahiwg.cs62finalproject">Station</a>&gt;</span>&nbsp;<span class="element-name">getAdjLists</span>()</div>
+<div class="block">Retrieve adjacency list</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>List of coordinates for each station,
-         where every element has the form `{ latitude, longitude }`</dd>
+<dd>Adjacency list for all stations</dd>
 </dl>
 </section>
 </li>

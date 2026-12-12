@@ -6,20 +6,28 @@ import java.util.HashMap;
  * Class to represent individual station data
  *
  * @author Tahi Wilton Geary
- * @version 1.0
+ * @version 1.1
  */
 public class Station {
-    private boolean isVisited;
+    // Declare instance variables
+
     private HashMap<Integer, Integer> adjList;
     private double distance;
     private int edgeTo;
+
     private String name;
     private double latitude;
     private double longitude;
 
+    private boolean isVisited;
+    private boolean isShown;
+
+    // Define constructors to initialize instance variables
+
     public Station() {
         adjList = new HashMap<Integer, Integer>();
         isVisited = false;
+        isShown = true;
     }
 
     public Station(String name, double latitude, double longitude) {
@@ -34,16 +42,10 @@ public class Station {
         adjList.put(id, distance);
     }
 
+    // EVERYONE LOVES OBJECT-ORIENTED PROGRAMMING
+
     public HashMap<Integer, Integer> getAdjList() {
         return adjList;
-    }
-
-    public boolean getIsVisited() {
-        return isVisited;
-    }
-
-    public void setIsVisited(boolean isVisited) {
-        this.isVisited = isVisited;
     }
 
     public double getDist() {
@@ -62,6 +64,10 @@ public class Station {
         this.edgeTo = edgeTo;
     }
 
+    public String getName() {
+        return name;
+    }
+
     public double getLatitude() {
         return latitude;
     }
@@ -70,7 +76,19 @@ public class Station {
         return longitude;
     }
 
-    public String getName() {
-        return name;
+    public boolean getIsVisited() {
+        return isVisited;
+    }
+
+    public void setIsVisited(boolean isVisited) {
+        this.isVisited = isVisited;
+    }
+
+    public boolean getIsShown() {
+        return isShown;
+    }
+
+    public void setIsShown(boolean isShown) {
+        this.isShown = isShown;
     }
 }

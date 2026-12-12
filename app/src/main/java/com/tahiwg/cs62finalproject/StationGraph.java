@@ -15,7 +15,7 @@ import java.util.HashSet;
  * Class to represent graph of all stations
  *
  * @author Tahi Wilton Geary
- * @version 1.1
+ * @version 1.2
  */
 public class StationGraph {
     // Declare instance variables
@@ -69,6 +69,10 @@ public class StationGraph {
                 String currTripID = fields[0].substring(1, fields[0].length() - 1);
                 int currStopID = Integer.parseInt(fields[3].substring(1, fields[3].length() - 1));
 
+                /**
+                 * Parse timestamps to number of seconds that have passed in the day
+                 */
+
                 int timeOffset = 0;
                 if (fields[2].contains("\"24") || fields[2].contains("\"25")) {
                     timeOffset += 60 * 60 * 24;
@@ -81,6 +85,11 @@ public class StationGraph {
                     DateTimeFormatter.ofPattern("HH:mm:ss")
                 ).toSecondOfDay();
                 currTime += timeOffset;
+
+                /**
+                 * Calculate travel time between stations and
+                 * use that information to update adjacency lists
+                 */
 
                 if (!currTripID.equals(prevTripID)) {
                     prevTripID = currTripID;
@@ -110,6 +119,7 @@ public class StationGraph {
             int fromID = -1;
             int toID = -1;
 
+            // Find stop IDs corresponding to user-supplied station names
             for (HashMap.Entry<Integer, Station> entry : adjLists.entrySet()) {
                 if (entry.getValue().getName().equalsIgnoreCase(args[1])) {
                     fromID = entry.getKey();
@@ -122,12 +132,32 @@ public class StationGraph {
                 throw new RuntimeException("Invalid station names!");
             }
 
-            System.out.println("Shortest path: " + GraphAlgorithms.dijkstra(adjLists, fromID, toID));
+            // Find shortest path with Dijkstra's algorithm
+            ArrayList<Integer> shortestPath = GraphAlgorithms.dijkstra(adjLists, fromID, toID);
+
+            System.out.println("Shortest path:");
+
+            for (Station station : adjLists.values()) {
+                // Initially hide all stations
+                station.setIsShown(false);
+            }
+
+            for (int stopID : shortestPath) {
+                // Then selectively show and print the stations along the shortest path
+                Station station = adjLists.get(stopID);
+                station.setIsShown(true);
+                System.out.println("-> " + station.getName());
+            }
         } else if (args.length > 0 && args[0].equalsIgnoreCase("optimize")) {
+            /**
+             * Detect inefficient links
+             */
+
             HashSet<Double> knownLinks = new HashSet<Double>();
 
             for (Station station : adjLists.values()) {
                 for (HashMap.Entry<Integer, Integer> neighbor : station.getAdjList().entrySet()) {
+                    // Use haversine formula to calculate distance between stations
                     double sphericalDistance = Haversine.sphericalDistance(
                         station.getLatitude(),
                         station.getLongitude(),
@@ -135,7 +165,27 @@ public class StationGraph {
                         adjLists.get(neighbor.getKey()).getLongitude()
                     );
 
-                    if (neighbor.getValue() / sphericalDistance > 150 && !knownLinks.contains(sphericalDistance)) {
+                    /*
+                     * Skip opposite direction for identical links
+                     * (e.g., "Claremont -> Pomona - North" is the same as "Pomona - North -> Claremont")
+                     */
+                    if (knownLinks.contains(sphericalDistance)) {
+                        continue;
+                    }
+
+                    // Initially hide all stations
+                    station.setIsShown(false);
+
+                    /*
+                     * Inefficient links have travel times that are
+                     * highly disproportionate to their distances
+                     */
+                    if (neighbor.getValue() / sphericalDistance > 150) {
+                        /*
+                         * Then selectively show and print the stations
+                         * where links should be improved
+                         */
+
                         System.out.println("INEFFICIENT LINK DETECTED");
                         System.out.println("Start:    " + station.getName());
                         System.out.println("End:      " + adjLists.get(neighbor.getKey()).getName());
@@ -145,22 +195,22 @@ public class StationGraph {
                         System.out.println("Time:     " + neighbor.getValue() / 60.0f + " minutes\n");
 
                         knownLinks.add(sphericalDistance);
+                        station.setIsShown(true);
                     }
                 }
             }
         } else {
+            // Check if network is strongly connected
             System.out.println("Strongly connected: " + GraphAlgorithms.isStronglyConnected(adjLists));
         }
     }
 
     /**
-     * Retrieve list of coordinates for all stations
-     * Used for drawing stations on map
+     * Retrieve adjacency list
      *
-     * @return List of coordinates for each station,
-     *         where every element has the form `{ latitude, longitude }`
+     * @return Adjacency list for all stations
      */
-    public ArrayList<float[]> getCoords() {
-        return stationCoords;
+    public HashMap<Integer, Station> getAdjLists() {
+        return adjLists;
     }
 }

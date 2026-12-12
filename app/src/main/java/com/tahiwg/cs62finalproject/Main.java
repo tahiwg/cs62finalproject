@@ -24,7 +24,7 @@ import static org.lwjgl.sdl.SDLVideo.*;
  * Contains setup calls and a draw loop with input event handling
  *
  * @author Tahi Wilton Geary
- * @version 1.5
+ * @version 1.6
  */
 public class Main {
     private static final int INST_STRIDE = 5 * 16; // Must be a multiple of 16
@@ -156,11 +156,6 @@ public class Main {
 
         // Retrieve station coordinates for drawing map
         StationGraph graph = new StationGraph(args);
-        ArrayList<float[]> stationCoords = graph.getCoords();
-
-        // Add cube for background
-        float[] backgroundCoords = { 0.0f, 0.0f };
-        stationCoords.add(backgroundCoords);
 
         // Main loop
         while (!quit) {
@@ -174,19 +169,21 @@ public class Main {
 
             // Get instance buffer
             BGFXInstanceDataBuffer idb = BGFXInstanceDataBuffer.calloc();
-            bgfx_alloc_instance_data_buffer(idb, stationCoords.size(), INST_STRIDE);
+            bgfx_alloc_instance_data_buffer(idb, graph.getAdjLists().size() + 1, INST_STRIDE);
             ByteBuffer data = idb.data();
 
             // Draw each cube
-            for (int i = 0; i < stationCoords.size() - 1; i++) {
-                // Create a 2D positional offset (x, y) for each cube
-                translateVec.x = stationCoords.get(i)[1];
-                translateVec.y = stationCoords.get(i)[0];
-                translateVec.z = 0.0f;
+            for (Station station : graph.getAdjLists().values()) {
+                if (station.getIsShown()) {
+                    // Create a 2D positional offset (x, y) for each cube
+                    translateVec.x = (float) station.getLongitude();
+                    translateVec.y = (float) station.getLatitude();
+                    translateVec.z = 0.0f;
 
-                // Scale the cube and apply the offset
-                Matrix4x3f mtx = new Matrix4x3f();
-                mtx.scale(0.01f).setTranslation(translateVec).get4x4(data);
+                    // Scale the cube and apply the offset
+                    Matrix4x3f mtx = new Matrix4x3f();
+                    mtx.scale(0.01f).setTranslation(translateVec).get4x4(data);
+                }
 
                 // Apply a 2D offset (u,v) to address a texture in the atlas
                 data.position(data.position() + Float.BYTES * 16);
@@ -237,7 +234,7 @@ public class Main {
             long encoder = bgfx_encoder_begin(false);
             bgfx_encoder_set_vertex_buffer(encoder, 0, vbh, 0, Cube.VERTICES.length);
             bgfx_encoder_set_index_buffer(encoder, ibh, 0, Cube.INDICES.length);
-            bgfx_encoder_set_instance_data_buffer(encoder, idb, 0, stationCoords.size());
+            bgfx_encoder_set_instance_data_buffer(encoder, idb, 0, graph.getAdjLists().size() + 1);
             bgfx_encoder_set_texture(encoder, 0, texColorSampler, textureFile.getTexture(), BGFX_SAMPLER_NONE);
 
             // Draw frame
